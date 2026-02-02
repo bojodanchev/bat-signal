@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Bat Signal | Gotham Command Center</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦇</text></svg>">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700;900&family=Rajdhani:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Audio elements -->
+    <audio id="ambientAudio" loop>
+        <source src="https://assets.mixkit.co/active_storage/sfx/212/212-preview.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- Rain animation -->
+    <div class="rain-container" id="rainContainer"></div>
+    
+    <!-- Lightning flash -->
+    <div class="lightning" id="lightning"></div>
+
+    <!-- Bat Signal in sky -->
+    <div class="bat-signal-container" id="batSignal">
+        <div class="clouds">
+            <div class="cloud cloud-1"></div>
+            <div class="cloud cloud-2"></div>
+            <div class="cloud cloud-3"></div>
+        </div>
+        <div class="signal-beam">
+            <div class="beam-light"></div>
+        </div>
+        <div class="bat-symbol">
+            <svg viewBox="0 0 512 256" class="bat-svg">
+                <path d="M256 8C189 8 134 45 103 100c-15-25-47-40-87-40-8 0-16 1-16 1s12 32 12 64c0 32-12 64-12 64s8 1 16 1c40 0 72-15 87-40 31 55 86 92 153 92s122-37 153-92c15 25 47 40 87 40 8 0 16-1 16-1s-12-32-12-64c0-32 12-64 12-64s-8-1-16-1c-40 0-72 15-87 40-31-55-86-92-153-92z" fill="currentColor"/>
+            </svg>
+        </div>
+    </div>
+
+    <!-- Flying bats -->
+    <div class="flying-bats" id="flyingBats"></div>
+
+    <!-- Main container -->
+    <div class="command-center">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <div class="logo-bat">
+                    <svg viewBox="0 0 512 256" class="logo-bat-svg">
+                        <path d="M256 8C189 8 134 45 103 100c-15-25-47-40-87-40-8 0-16 1-16 1s12 32 12 64c0 32-12 64-12 64s8 1 16 1c40 0 72-15 87-40 31 55 86 92 153 92s122-37 153-92c15 25 47 40 87 40 8 0 16-1 16-1s-12-32-12-64c0-32 12-64 12-64s-8-1-16-1c-40 0-72 15-87 40-31-55-86-92-153-92z" fill="currentColor"/>
+                    </svg>
+                </div>
+                <div class="logo-text-container">
+                    <span class="logo-text">GOTHAM COMMAND CENTER</span>
+                    <span class="logo-subtitle">Wayne Enterprises Security Division</span>
+                </div>
+            </div>
+            <div class="header-controls">
+                <button class="control-btn" id="soundToggle" onclick="toggleSound()" title="Toggle Ambient Sound">
+                    <span class="control-icon">🔇</span>
+                </button>
+                <button class="control-btn" id="rainToggle" onclick="toggleRain()" title="Toggle Rain">
+                    <span class="control-icon">🌧️</span>
+                </button>
+                <div class="status-indicator">
+                    <span class="status-dot"></span>
+                    <span class="status-text">ALFRED ONLINE</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main grid -->
+        <main class="main-grid">
+            <!-- Time & World Clocks -->
+            <div class="card card-time">
+                <div class="card-glow"></div>
+                <div class="card-header">
+                    <span class="card-icon">⏱</span>
+                    <span class="card-title">GOTHAM TIME</span>
+                </div>
+                <div class="time-display">
+                    <div class="time-main">
+                        <span class="time" id="currentTime">00:00</span>
+                        <span class="time-seconds" id="currentSeconds">00</span>
+                    </div>
+                    <span class="date" id="currentDate">Loading...</span>
+                </div>
+                <div class="world-clocks">
+                    <div class="world-clock">
+                        <span class="city">NYC</span>
+                        <span class="city-time" id="nycTime">--:--</span>
+                    </div>
+                    <div class="world-clock">
+                        <span class="city">LON</span>
+                        <span class="city-time" id="lonTime">--:--</span>
+                    </div>
+                    <div class="world-clock">
+                        <span class="city">TYO</span>
+                        <span class="city-time" id="tyoTime">--:--</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Weather Card -->
+            <div class="card card-weather">
+                <div class="card-glow"></div>
+                <div class="card-header">
+                    <span class="card-icon">🌙</span>
+                    <span class="card-title">ATMOSPHERIC CONDITIONS</span>
+                </div>
+                <div class="weather-display" id="weatherDisplay">
+                    <div class="weather-loading">
+                        <div class="scanner-line"></div>
+                        Scanning atmosphere...
+                    </div>
+                </div>
+            </div>
+
+            <!-- Pomodoro Timer -->
+            <div class="card card-pomodoro">
+                <div class="card-glow"></div>
+                <div class="card-header">
+                    <span class="card-icon">⏰</span>
+                    <span class="card-title">FOCUS PROTOCOL</span>
+                </div>
+                <div class="pomodoro-display">
+                    <div class="pomodoro-ring">
+                        <svg class="pomodoro-svg" viewBox="0 0 100 100">
+                            <circle class="pomodoro-bg" cx="50" cy="50" r="45"/>
+                            <circle class="pomodoro-progress" id="pomodoroProgress" cx="50" cy="50" r="45"/>
+                        </svg>
+                        <div class="pomodoro-time" id="pomodoroTime">25:00</div>
+                    </div>
+                    <div class="pomodoro-label" id="pomodoroLabel">READY</div>
+                    <div class="pomodoro-controls">
+                        <button class="pomo-btn" onclick="startPomodoro()">▶</button>
+                        <button class="pomo-btn" onclick="pausePomodoro()">⏸</button>
+                        <button class="pomo-btn" onclick="resetPomodoro()">↺</button>
+                    </div>
+                    <div class="pomodoro-presets">
+                        <button class="preset-btn active" onclick="setPomodoro(25)">25m</button>
+                        <button class="preset-btn" onclick="setPomodoro(15)">15m</button>
+                        <button class="preset-btn" onclick="setPomodoro(5)">5m</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions Card -->
+            <div class="card card-actions">
+                <div class="card-glow"></div>
+                <div class="card-header">
+                    <span class="card-icon">⚡</span>
+                    <span class="card-title">QUICK ACTIONS</span>
+                </div>
+                <div class="actions-grid">
+                    <button class="action-btn" onclick="summonAlfred()">
+                        <span class="action-icon">🦇</span>
+                        <span class="action-label">Summon Alfred</span>
+                        <span class="action-shortcut">⌘S</span>
+                    </button>
+                    <button class="action-btn bat-signal-btn" id="batSignalBtn" onclick="activateBatSignal()">
+                        <span class="action-icon">💡</span>
+                        <span class="action-label">Bat Signal</span>
+                        <span class="action-shortcut">⌘B</span>
+                    </button>
+                    <button class="action-btn" onclick="window.open('https://github.com/bojodanchev', '_blank')">
+                        <span class="action-icon">📂</span>
+                        <span class="action-label">Bat-Files</span>
+                    </button>
+                    <button class="action-btn" onclick="window.open('https://x.com/BojoDanchev', '_blank')">
+                        <span class="action-icon">📡</span>
+                        <span class="action-label">Broadcast</span>
+                    </button>
+                    <button class="action-btn" onclick="triggerLightning()">
+                        <span class="action-icon">⚡</span>
+                        <span class="action-label">Lightning</span>
+                    </button>
+                    <button class="action-btn" onclick="spawnBats()">
+                        <span class="action-icon">🦇</span>
+                        <span class="action-label">Release Bats</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mission Log Card -->
+            <div class="card card-missions">
+                <div class="card-glow"></div>
+                <div class="card-header">
+                    <span class="card-icon">📋</span>
+                    <span class="card-title">ACTIVE MISSIONS</span>
+                    <span class="mission-count" id="missionCount">0</span>
+                </div>
+                <div class="missions-list" id="missionsList">
+                    <!-- Missions loaded by JS -->
+                </div>
+                <button class="add-mission-btn" onclick="addMission()">
+                    <span>+ ADD MISSION</span>
+                    <span class="btn-shortcut">⌘M</span>
+                </button>
+            </div>
+
+            <!-- GitHub Activity -->
+            <div class="card card-github">
+                <div class="card-glow"></div>
+                <div class="card-header">
+                    <span class="card-icon">🦊</span>
+                    <span class="card-title">BAT-FILES ACTIVITY</span>
+                </div>
+                <div class="github-display" id="githubDisplay">
+                    <div class="github-loading">Accessing archives...</div>
+                </div>
+            </div>
+
+            <!-- Alfred's Message Card -->
+            <div class="card card-alfred">
+                <div class="card-glow"></div>
+                <div class="card-header">
+                    <span class="card-icon">🎩</span>
+                    <span class="card-title">ALFRED'S BRIEFING</span>
+                </div>
+                <div class="alfred-container">
+                    <div class="alfred-avatar">
+                        <div class="avatar-ring"></div>
+                        <span class="avatar-icon">🦇</span>
+                    </div>
+                    <div class="alfred-message">
+                        <p class="message-text" id="alfredMessage">Good evening, Master. The Bat Signal command center is fully operational. All systems nominal.</p>
+                        <span class="message-time" id="messageTime">System initialized</span>
+                    </div>
+                </div>
+                <div class="alfred-quote" id="alfredQuotes">
+                    <span class="quote-mark">"</span>
+                    <span class="quote-text" id="quoteText">Loading wisdom...</span>
+                    <span class="quote-mark">"</span>
+                </div>
+            </div>
+
+            <!-- System Status Card -->
+            <div class="card card-status">
+                <div class="card-glow"></div>
+                <div class="card-header">
+                    <span class="card-icon">🖥</span>
+                    <span class="card-title">BATCAVE SYSTEMS</span>
+                </div>
+                <div class="status-grid">
+                    <div class="status-item">
+                        <div class="status-info">
+                            <span class="status-label">Alfred AI</span>
+                            <span class="status-value online">ONLINE</span>
+                        </div>
+                        <div class="status-bar">
+                            <div class="status-fill animated" style="width: 100%"></div>
+                        </div>
+                    </div>
+                    <div class="status-item">
+                        <div class="status-info">
+                            <span class="status-label">Neural Network</span>
+                            <span class="status-value">ACTIVE</span>
+                        </div>
+                        <div class="status-bar">
+                            <div class="status-fill pulse" style="width: 92%"></div>
+                        </div>
+                    </div>
+                    <div class="status-item">
+                        <div class="status-info">
+                            <span class="status-label">Memory Banks</span>
+                            <span class="status-value">87%</span>
+                        </div>
+                        <div class="status-bar">
+                            <div class="status-fill" style="width: 87%"></div>
+                        </div>
+                    </div>
+                    <div class="status-item">
+                        <div class="status-info">
+                            <span class="status-label">Skill Modules</span>
+                            <span class="status-value">28/30</span>
+                        </div>
+                        <div class="status-bar">
+                            <div class="status-fill" style="width: 93%"></div>
+                        </div>
+                    </div>
+                    <div class="status-item">
+                        <div class="status-info">
+                            <span class="status-label">Threat Level</span>
+                            <span class="status-value low">LOW</span>
+                        </div>
+                        <div class="status-bar threat">
+                            <div class="status-fill green" style="width: 15%"></div>
+                        </div>
+                    </div>
+                    <div class="status-item">
+                        <div class="status-info">
+                            <span class="status-label">Night Protocol</span>
+                            <span class="status-value online">ENGAGED</span>
+                        </div>
+                        <div class="status-bar">
+                            <div class="status-fill animated" style="width: 100%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="footer-left">
+                <span class="version">BATCAVE OS v2.0.0</span>
+                <span class="separator">•</span>
+                <span class="uptime" id="uptime">Uptime: 0:00:00</span>
+            </div>
+            <div class="footer-center">
+                <span class="footer-quote">"It's not who I am underneath, but what I do that defines me."</span>
+            </div>
+            <div class="footer-right">
+                <span class="copyright">© 2026 Wayne Enterprises</span>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Summon Modal -->
+    <div class="modal" id="summonModal">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-icon-container">
+                    <span class="modal-icon">🦇</span>
+                </div>
+                <h2>SUMMON ALFRED</h2>
+                <p class="modal-subtitle">Secure communication channel</p>
+            </div>
+            <div class="modal-body">
+                <textarea id="summonMessage" placeholder="Enter your command, Master..." rows="4"></textarea>
+            </div>
+            <div class="modal-actions">
+                <button class="modal-btn cancel" onclick="closeSummonModal()">
+                    <span>CANCEL</span>
+                </button>
+                <button class="modal-btn confirm" onclick="sendSummon()">
+                    <span class="btn-icon">📡</span>
+                    <span>TRANSMIT</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Mission Modal -->
+    <div class="modal" id="missionModal">
+        <div class="modal-backdrop"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-icon-container">
+                    <span class="modal-icon">📋</span>
+                </div>
+                <h2>NEW MISSION</h2>
+                <p class="modal-subtitle">Log a new objective</p>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>MISSION OBJECTIVE</label>
+                    <input type="text" id="missionName" placeholder="Enter mission details...">
+                </div>
+                <div class="form-group">
+                    <label>PRIORITY LEVEL</label>
+                    <div class="priority-selector">
+                        <button class="priority-btn high" onclick="selectPriority('high')">
+                            <span class="priority-dot"></span>
+                            HIGH
+                        </button>
+                        <button class="priority-btn medium active" onclick="selectPriority('medium')">
+                            <span class="priority-dot"></span>
+                            MEDIUM
+                        </button>
+                        <button class="priority-btn low" onclick="selectPriority('low')">
+                            <span class="priority-dot"></span>
+                            LOW
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="modal-btn cancel" onclick="closeMissionModal()">CANCEL</button>
+                <button class="modal-btn confirm" onclick="saveMission()">
+                    <span class="btn-icon">✓</span>
+                    <span>LOG MISSION</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification container -->
+    <div class="notifications-container" id="notificationsContainer"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
